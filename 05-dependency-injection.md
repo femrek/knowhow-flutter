@@ -1,0 +1,37 @@
+> **Suggested Antigravity activation:** Glob — `lib/di/**`. Set this in the Customizations panel for this rule file.
+
+---
+
+### ⚙️ Rule 2: Dependency Injection Rules (`injectable` + `get_it`)
+
+1. **Use Annotations**: Mark repositories with `@LazySingleton(as: AbstractRepository)`, use cases with `@injectable`, and BLoCs with `@injectable`.
+2. **Third-Party Registration via `@module`**: Register `Dio`, `DioNetworkInvoker`, `FlutterAppAuth`, `FlutterSecureStorage`, and `AppEnv` inside `lib/di/modules/`.
+3. **Constructor Injection Only**: Never call `GetIt.I<T>()` inside a `View`, feature widget, ViewModel, UseCase, or Repository. Inject all dependencies via class constructors — this is what makes Dependency Inversion (§1) real rather than aspirational. The **only** sanctioned exception is a screen's `<Feature>Page` composition-root wrapper, whose sole job is resolving the BLoC via GetIt and handing off to the `<Feature>View` — see §4 Rule 8.13.
+
+```dart
+// GOOD: Constructor injection with Injectable
+@injectable
+class GetUserProfileUseCase {
+  final UserRepository _repository;
+
+  GetUserProfileUseCase(this._repository);
+
+  // Returns the Domain Model on success, or throws a Failure (see §6) on error.
+  Future<User> call(int id) => _repository.getUser(id);
+}
+```
+
+---
+
+## 7. Dependency Injection Rules — Recap of Registration Targets
+
+| What | Where | Annotation |
+| :--- | :--- | :--- |
+| `Dio` | `di/modules/network_module.dart` | `@module` + `@lazySingleton` |
+| `DioNetworkInvoker` | `di/modules/network_module.dart` | `@module` + `@lazySingleton` |
+| `FlutterAppAuth`, `FlutterSecureStorage` | `di/modules/auth_module.dart` | `@module` + `@lazySingleton` |
+| `AppEnv` | `di/modules/env_module.dart` | `@module` + `@lazySingleton` |
+| Repositories | `data/repositories/*_impl.dart` | `@LazySingleton(as: AbstractRepository)` |
+| Use Cases | `domain/use_cases/*.dart` | `@injectable` |
+| BLoCs/Cubits | `ui/features/<feature>/bloc/*.dart` | `@injectable` |
+| Route Guards | `routing/guards/*.dart` | `@singleton` |
