@@ -21,6 +21,7 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "**/*.gr.dart"
+    - "modules/openapi/**"
 
 linter:
   rules:
