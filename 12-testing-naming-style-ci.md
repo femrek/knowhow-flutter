@@ -38,7 +38,7 @@ Run this as a pre-commit hook or CI step. Agents should not treat this section a
 
 ## 12. Style Conventions
 
-- Format with `dart format`; lint with `very_good_analysis` via `analysis_options.yaml` (§2) — do not add a second lint package.
+- Format with `dart format lib/ test/`; lint with `very_good_analysis` via `analysis_options.yaml` (§2) — do not add a second lint package.
 - Naming: see `16-naming-conventions.md` (Always On — always loaded, so not repeated here).
 - Prefer expression bodies (`=>`) for short getters/functions.
 - Document public widgets, use cases, and repository interfaces with `///` doc comments explaining intent, not implementation.
