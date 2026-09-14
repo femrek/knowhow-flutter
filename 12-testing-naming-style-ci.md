@@ -1,3 +1,7 @@
+---
+trigger: model_decision
+description: "When writing tests, naming files or classes, setting up CI, or checking style"
+---
 > **Suggested Antigravity activation:** Model Decision — `when writing tests, naming files/classes, setting up CI, or checking style`. Set this in the Customizations panel for this rule file.
 
 ---

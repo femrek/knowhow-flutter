@@ -1,3 +1,6 @@
+---
+trigger: always_on
+---
 > **Suggested Antigravity activation:** Always On. Set this in the Customizations panel for this rule file.
 
 ---

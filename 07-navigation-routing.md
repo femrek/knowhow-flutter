@@ -1,3 +1,7 @@
+---
+trigger: glob
+globs: "lib/routing/**"
+---
 > **Suggested Antigravity activation:** Glob — `lib/routing/**`. Set this in the Customizations panel for this rule file.
 
 ---

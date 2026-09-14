@@ -1,3 +1,7 @@
+---
+trigger: glob
+globs: "lib/**/bloc/**, **/*_bloc.dart, **/*_cubit.dart, **/*_state.dart"
+---
 > **Suggested Antigravity activation:** Glob — `lib/**/bloc/**, **/*_bloc.dart, **/*_cubit.dart, **/*_state.dart`. Set this in the Customizations panel for this rule file.
 
 ---

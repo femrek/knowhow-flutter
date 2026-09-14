@@ -1,3 +1,7 @@
+---
+trigger: glob
+globs: "lib/data/**, lib/domain/models/**, lib/core/error/**"
+---
 > **Suggested Antigravity activation:** Glob — `lib/data/**, lib/domain/models/**, lib/core/error/**`. Set this in the Customizations panel for this rule file.
 
 ---

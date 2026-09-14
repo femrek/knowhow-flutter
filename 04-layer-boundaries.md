@@ -1,3 +1,7 @@
+---
+trigger: glob
+globs: "lib/**"
+---
 > **Suggested Antigravity activation:** Glob — `lib/**`. Set this in the Customizations panel for this rule file.
 
 ---

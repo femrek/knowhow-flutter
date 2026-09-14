@@ -1,3 +1,7 @@
+---
+trigger: model_decision
+description: "When touching analysis_options.yaml or lint configuration"
+---
 > **Suggested Antigravity activation:** Model Decision — `when touching analysis_options.yaml or lint configuration`. Set this in the Customizations panel for this rule file.
 
 ---

@@ -1,3 +1,7 @@
+---
+trigger: model_decision
+description: "When adding a new feature or API endpoint end-to-end"
+---
 > **Suggested Antigravity activation:** Model Decision — `when adding a new feature or API endpoint end-to-end`. Set this in the Customizations panel for this rule file.
 
 ---

@@ -1,3 +1,7 @@
+---
+trigger: model_decision
+description: "When creating a new feature, file, or deciding where code should live"
+---
 > **Suggested Antigravity activation:** Model Decision — `when creating a new feature, file, or deciding where code should live`. Set this in the Customizations panel for this rule file.
 
 ---

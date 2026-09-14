@@ -1,3 +1,7 @@
+---
+trigger: model_decision
+description: "When adding, changing, or choosing a package or dependency"
+---
 > **Suggested Antigravity activation:** Model Decision — `when adding, changing, or choosing a package/dependency`. Set this in the Customizations panel for this rule file.
 
 ---

@@ -1,3 +1,7 @@
+---
+trigger: glob
+globs: "lib/config/**, **/*.i18n.json, lib/**/strings/**"
+---
 > **Suggested Antigravity activation:** Glob — `lib/config/**, **/*.i18n.json, lib/**/strings/**`. Set this in the Customizations panel for this rule file.
 
 ---

@@ -1,3 +1,7 @@
+---
+trigger: glob
+globs: "lib/ui/**"
+---
 > **Suggested Antigravity activation:** Glob — `lib/ui/**`. Set this in the Customizations panel for this rule file.
 
 ---

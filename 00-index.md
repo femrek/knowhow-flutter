@@ -1,3 +1,6 @@
+---
+trigger: always_on
+---
 > **Suggested Antigravity activation:** Always On. This is the entry point — keep it short so it's cheap to load every session.
 
 ---

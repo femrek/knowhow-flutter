@@ -1,3 +1,7 @@
+---
+trigger: glob
+globs: "lib/data/**, modules/openapi/**"
+---
 > **Suggested Antigravity activation:** Glob — `lib/data/**, modules/openapi/**`. Set this in the Customizations panel for this rule file.
 
 ---
