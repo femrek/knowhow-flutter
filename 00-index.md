@@ -36,9 +36,12 @@ Two of these (`01` and `13`) are marked **Always On** because they're short, fou
 | `14-agent-checklist.md` | §13 | Model Decision | The exact ordered steps to follow when adding a new feature or API endpoint end-to-end. |
 | `15-analysis-options.md` | §14 | Model Decision | The canonical `analysis_options.yaml` contents — don't modify without reason. |
 | `16-naming-conventions.md` | §10 | Always On | File/class/BLoC-event/state naming rules — applies to everything the agent creates, regardless of layer. |
+| `17-logger-initialization.md` | Logging / Setup | Model Decision | Remote logging architecture, startup initialization order, Injectable module setup, and AppEnv vars. |
 
 ## Why split like this
 
 - **Antigravity loads `.agents/rules/*.md` per-file with its own activation mode** (Always On / Model Decision / Glob) — splitting by topic is what lets you actually get the token savings, not just organizational tidiness. A flat single file would load in full every session regardless of relevance.
 - **Glob-scoped files only enter context when touching matching paths** — e.g. `08-networking-openapi-auth.md` won't load while you're editing a widget, and `10-widget-composition.md` won't load while you're touching the data layer.
 - Three files stay **Always On** on purpose: `01` (principles), `13` (must-not-do), and `16` (naming) are short enough that keeping them always loaded is cheap, and they're exactly the kind of cross-cutting constraints you don't want the agent to miss just because it didn't judge them "relevant" to the current file or task.
+
+

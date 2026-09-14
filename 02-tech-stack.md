@@ -25,8 +25,12 @@ description: "When adding, changing, or choosing a package or dependency"
 | `freezed` / `freezed_annotation` | **Domain / UI** | Immutable value classes (domain models, BLoC states) with union/sealed support |
 | `json_annotation` | **Data Layer** | Serialization for local entities that require persistence (only when a Local Entity is used — see §5) |
 | `slang` / `slang_flutter` | **UI / Core** | Type-safe internationalization (i18n / l10n) |
+| `flutter_remote_logging` | **Core / Diagnostics** | Remote and local structured logging (`LoggerMixin`, `LoggerMixinConst`), centralized remote log forwarding to gateway |
 | `web` | **Platform / Web** | Standard W3C Web API bindings (Flutter Web support) |
 
 > **Note on linting:** this project is initialized with `very_good_analysis` at project setup (see `analysis_options.yaml`). Agents should follow whatever rules that config enforces (e.g. it typically forbids unused imports, requires trailing commas, and disallows `print`) rather than inventing separate style rules here. Do not add a second lint package on top of it.
 >
-> **Do not introduce a replacement or competing package for anything in this table** (a different state manager, a different DI container, a different router, a different HTTP client, an `Either`/`Result` package) without asking first — this table is the single source of truth for the stack.
+> **Do not introduce a replacement or competing package for anything in this table** (a different state manager, a different DI container, a different router, a different HTTP client, a different logging library, an `Either`/`Result` package) without asking first — this table is the single source of truth for the stack.
+>
+> **Logging is mandatory:** `flutter_remote_logging` is the sole logging library for the project. Agents must ALWAYS add structured logging in all components and layers using `LoggerMixin` / `LoggerMixinConst` (never raw `print` or `debugPrint`).
+

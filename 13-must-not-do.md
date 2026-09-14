@@ -17,6 +17,9 @@ trigger: always_on
 - ❌ Let a `DioException`, `NetworkErrorResult`, or `NetworkResult<T>` leak past the Data layer — always resolve to a Domain Model or `Failure` (§5.4, §6).
 - ❌ Use `dynamic` typing to avoid modeling data properly — define explicit Freezed models/entities.
 - ❌ Hardcode user-facing strings, colors, or spacing — use `slang` and theme tokens (Rule 7, Rule 8.8).
-- ❌ Leave TODOs, `print()`/`debugPrint()` calls, or commented-out code in delivered output.
+- ❌ Leave TODOs, raw `print()`/`debugPrint()` calls, or commented-out code in delivered output. NEVER use raw `print()` or `debugPrint()`; always use `flutter_remote_logging` via `LoggerMixin` / `LoggerMixinConst` / `Logger`.
+- ❌ Omit logging when generating or modifying code — the agent must ALWAYS add structured logging across all layers (Repositories, Use Cases, Cubits/BLoCs, Services, and view lifecycles).
 - ❌ Skip null-safety diligence (no unchecked `!` on values that can realistically be null).
+
 - ❌ Create a Local Entity "just in case" when the feature has no offline requirement (§5).
+

@@ -1,16 +1,21 @@
 ---
 trigger: glob
-globs: "lib/config/**, **/*.i18n.json, lib/**/strings/**"
+globs: "lib/config/**, lib/configuration/**, **/*.i18n.json, lib/**/strings/**"
 ---
-> **Suggested Antigravity activation:** Glob — `lib/config/**, **/*.i18n.json, lib/**/strings/**`. Set this in the Customizations panel for this rule file.
+> **Suggested Antigravity activation:** Glob — `lib/config/**, lib/configuration/**, **/*.i18n.json, lib/**/strings/**`. Set this in the Customizations panel for this rule file.
 
 ---
 
 ### 🌐 Rule 6: Environment Configuration (`envied`)
 
-1. **Abstract AppEnv**: Define an abstract interface in `lib/config/env/app_env.dart`.
-2. **Environment Implementations**: Implement `@Envied` classes for `DevEnv`, `ProdEnv`, etc.
-3. **Injectable Module**: Inject the appropriate `AppEnv` instance into `GetIt` based on the entry point (`main_development.dart` vs `main.dart`).
+1. **Abstract AppEnv**: Define an abstract interface in `lib/configuration/envied/app_env.dart`.
+2. **Environment Implementations**: Implement `@Envied` classes for `DevEnv`, `ProdEnv`, etc., pointing to `.env.dev` and `.env.prod`.
+3. **Logging Env Vars**: `AppEnv` must define getters for remote logging configuration:
+   - `loggerServerUrl`: maps to `LOGGER_SERVER_URL`
+   - `loggerChannel`: maps to `LOGGER_CHANNEL`
+   - `enableRemoteLogging`: maps to `ENABLE_REMOTE_LOGGING` (boolean flag to toggle remote forwarding)
+4. **Injectable Module**: Bind the appropriate `AppEnv` implementation as `@Singleton(as: AppEnv)` based on active environment.
+
 
 ---
 
