@@ -60,11 +60,11 @@ lib/
 │   │   └── theme/                   # Color schemes, typography, ThemeData, spacing tokens
 │   └── features/                    # Feature-by-Folder Modular Structure
 │       └── <feature_name>/
-│           ├── bloc/                # Feature BLoC / Cubit and States
+│           ├── viewmodel/           # Feature BLoC / Cubit and States
 │           │   ├── feature_bloc.dart
 │           │   ├── feature_event.dart
 │           │   └── feature_state.dart
-│           └── pages/               # @RoutePage() screens, split Page/View (see §4 Rule 8.13)
+│           └── view/                # @RoutePage() screens, split Page/View (see §4 Rule 8.13)
 │               ├── feature_page.dart   # DI-wiring wrapper ONLY — @RoutePage(), resolves BLoC via GetIt, no layout
 │               ├── feature_view.dart   # The actual screen UI — never touches GetIt
 │               └── widgets/         # Small, composable, presentation-only widgets local to this feature
