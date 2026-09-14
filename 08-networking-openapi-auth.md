@@ -60,4 +60,9 @@ class UserRepositoryImpl implements UserRepository {
 
 4. **Repositories translate `NetworkResult<T>` into either a Domain Model or a thrown `Failure`** (from `lib/core/error/failure.dart`), never the raw `NetworkResult`, `DioException`, or `NetworkErrorResult` itself. This is what keeps the Domain layer's `UserRepository` interface (`Future<User> getUser(int id)`) free of any `dart_network_layer` import while still getting exhaustive, type-safe error propagation. UseCases/BLoCs catch typed `Failure`s via `try/catch` and map them to BLoC error states.
 
-5. **Token Refresh**: Configure `Fresh.oAuth2` on the `Dio` instance passed into `DioNetworkInvoker`, in `lib/di/modules/network_module.dart`. Use `flutter_appauth` for the OAuth2 PKCE login flow, and persist tokens via `flutter_secure_storage` (never `shared_preferences` for tokens).
+5. **Authentication & Token Claims (Mobile Only)**: 
+   Create an `Authenticator` service (e.g. `lib/data/service/auth/authenticator.dart`) that manages the OAuth2 PKCE login flow using `flutter_appauth`.
+   - Configure `Fresh.oAuth2` within this service to intercept and refresh tokens on the `Dio` instance.
+   - Expose a `getTokenClaims()` method that decodes the JWT access/id token to extract user claims (e.g., firm ID, roles) into a `TokenClaims` object.
+   - Persist tokens via `flutter_secure_storage` (never `shared_preferences`).
+   - **Important**: Keep the setup strictly mobile-only (e.g., `MobileAuthenticator`). Do NOT implement a split web/mobile architecture (`authenticator_web.dart` / `if (dart.library.js_interop)`).

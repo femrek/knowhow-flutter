@@ -9,7 +9,7 @@ globs: "lib/**/bloc/**, **/*_bloc.dart, **/*_cubit.dart, **/*_state.dart"
 ### 🔄 Rule 3: BLoC / State Management Rules (`flutter_bloc`)
 
 1. **One Cubit per Feature / Complex Screen**: Keep state management scoped to the feature folder (`lib/ui/features/<feature>/bloc/`). **Always use `Cubit` instead of `Bloc`** unless you have a strict requirement for event stream transformations (like `debounce` or `switchMap`), which is rare.
-2. **Global Auth State**: Global authentication state must use a `Cubit` and be provided at the app's global scope.
+2. **Global Auth State**: Global authentication state must use a `Cubit` (e.g. `LoginCubit`) and be placed in `lib/ui/core/auth/`. It should be provided at the app's global scope.
 3. **Immutable States**: States MUST be immutable (use `freezed`).
 4. **Use Cases over Repositories in Cubits**: Inject `UseCases` into Cubits rather than raw Repositories whenever business logic or orchestration is involved.
 5. **UI Rebuild Optimization**: Use `BlocBuilder` with `buildWhen` or `BlocSelector` to avoid unnecessary widget rebuilds.
