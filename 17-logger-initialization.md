@@ -27,7 +27,7 @@ Logging configuration is exposed through the abstract `AppEnv` interface in `lib
 Located in `lib/data/network/invoker/logger_network_invoker.dart`:
 - Annotated with `@singleton`.
 - Extends `DioNetworkInvoker with LoggerMixin<LoggerNetworkInvoker>`.
-- Injects a dedicated `Dio` configured with `baseUrl: appEnv.loggerServerUrl` and `DefaultNetworkLogger`.
+- Injects a dedicated `Dio` configured with `baseUrl: appEnv.loggerServerUrl` and app local logger (prevent log loop when a network error occurred).
 - Operates independently from the primary business API client to prevent logging traffic from interfering with business requests.
 
 ---
@@ -122,6 +122,8 @@ final class AppLocalLogger {
   late Logger log;
 }
 ```
+
+> Create a dedicated logger for LoggerNetworkInvoker that does not send logs to server in loop.
 
 #### Why and When to Use Local-Only Loggers:
 1. **Preventing Infinite Loops**: `loggerNetworkInvokerLogger` is detached so that the HTTP client transmitting remote log batches never sends its own internal network logs back into the remote logger pipeline.
