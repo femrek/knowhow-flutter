@@ -22,4 +22,4 @@ Every rule in this document exists to enforce these principles concretely, using
 - No duplicated mapping/business logic across repositories or use cases — extract to a shared mapper/helper in `core/` or `data/mappers/`.
 - No repeated magic numbers, colors, or durations — use design tokens/theme (`ui/core/theme/`).
 - No repeated user-facing strings — always through `slang` (Rule 7). No file should hand-roll a `switch` over `Failure` types more than once — centralize in a single mapper (`Failure` → UI message).
-- Only one error-handling contract exists in the app (`NetworkResult<T>` → `Failure`, §6) — do not introduce a second one (no `dartz`/`Either`/`fpdart`, no ad hoc `try/catch` patterns that bypass it).
+- Only one error-handling contract exists in the app (`NetworkResult<T>` → `Either<Failure, T>`, §6) — do not introduce a second one (no `dartz`, no alternative `Result` packages, and no ad hoc `try/catch` patterns in the UI layer that bypass `fpdart`).
