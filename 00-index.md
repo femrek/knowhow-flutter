@@ -22,7 +22,7 @@ Two of these (`01` and `13`) are marked **Always On** because they're short, fou
 |---|---|---|---|
 | `01-principles-solid-dry.md` | §1 | Always On | SOLID principles and DRY rules mapped to this project's actual stack (BLoC/Injectable/AutoRoute) — the "why" behind every other file. |
 | `02-tech-stack.md` | §2 | Model Decision | The full package table (flutter_bloc, auto_route, dio, openapi, envied, slang, etc.) and "don't introduce a competing package" rule. |
-| `03-directory-layout.md` | §3 | Model Decision | The feature-first `lib/` folder structure, including the `pages/` Page+View split, and the rule for when a widget gets promoted to `ui/core/`. |
+| `03-directory-layout.md` | §3 | Model Decision | The feature-first `lib/` folder structure, including the `view/` Page+View split, and the rule for when a widget gets promoted to `ui/core/`. |
 | `04-layer-boundaries.md` | §4 (Golden Rule 1) | Glob: `lib/**` | The one non-negotiable: strict UI → Domain ← Data dependency direction and what each layer may/may not import. |
 | `05-dependency-injection.md` | §4 Rule 2, §7 | Glob: `lib/di/**` | `injectable`/`get_it` annotation rules, constructor-injection-only policy (with the Page-wrapper exception), and the DI registration recap table. |
 | `06-bloc-state-management.md` | §4 Rule 3 | Glob: bloc/cubit files | One BLoC per feature, immutable Freezed states, UseCases over raw Repositories, `Failure`-typed error states, and when `setState` is actually OK. |

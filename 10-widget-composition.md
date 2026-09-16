@@ -19,17 +19,17 @@ This is what "Flutter-native" means in this project: idiomatic widget compositio
 7. **No direct network/database/DI-locator calls inside `View`s or feature widgets.** A `View` receives its BLoC via `context.read`/`BlocBuilder`, already provided above it in the tree — never `GetIt.I<T>()` inside a `View`'s `build()`. The only place `GetIt.I<T>()` is allowed is the thin `<Feature>Page` composition-root wrapper (Rule 8.13, Rule 2.3).
 8. **No hardcoded strings/colors/sizes.** Colors/spacing/typography come from `ui/core/theme/`; all user-facing text comes from `slang` (Rule 7). No inline hex colors, no literal copy.
 9. **Every custom widget takes a `Key? key`** and forwards it via `super.key`.
-10. **One public widget per file**, file name matches widget name in `snake_case`, placed under the feature's `pages/widgets/` or promoted to `ui/core/widgets/` once reused (§3).
+10. **One public widget per file**, file name matches widget name in `snake_case`, placed under the feature's `view/widgets/` or promoted to `ui/core/widgets/` once reused (§3).
 11. **No `BuildContext` used across async gaps** without a guard: `if (!context.mounted) return;` after every `await` before touching `context`.
 12. **Accessibility is not optional:** semantic labels on icons/images, tap targets ≥48dp, respect `MediaQuery.textScaler`.
 13. **Every screen is split into a `Page` and a `View` — this is the one sanctioned place `GetIt` may appear in `lib/ui`.**
-    - **`<Feature>Page`** (`pages/<feature>_page.dart`): the class annotated `@RoutePage()`. Its *only* job is DI wiring — resolve the BLoC/Cubit via `GetIt.I<T>()` inside `BlocProvider(create: ...)`, fire any initial event (e.g. `..checkSession()`), and render the `<Feature>View` as `child`. A `Page` must contain **zero** layout, styling, or business logic. If it starts growing a `Scaffold`, `Column`, or conditional UI, that code has drifted out of scope and belongs in the `View`.
-    - **`<Feature>View`** (`pages/<feature>_view.dart`): the real screen widget — all layout, all `BlocBuilder`/`BlocSelector` usage, all composed sub-widgets. It reads its BLoC from context (already provided by the `Page`) and **never** calls `GetIt.I<T>()` itself.
+    - **`<Feature>Page`** (`view/<feature>_page.dart`): the class annotated `@RoutePage()`. Its *only* job is DI wiring — resolve the BLoC/Cubit via `GetIt.I<T>()` inside `BlocProvider(create: ...)`, fire any initial event (e.g. `..checkSession()`), and render the `<Feature>View` as `child`. A `Page` must contain **zero** layout, styling, or business logic. If it starts growing a `Scaffold`, `Column`, or conditional UI, that code has drifted out of scope and belongs in the `View`.
+    - **`<Feature>View`** (`view/<feature>_view.dart`): the real screen widget — all layout, all `BlocBuilder`/`BlocSelector` usage, all composed sub-widgets. It reads its BLoC from context (already provided by the `Page`) and **never** calls `GetIt.I<T>()` itself.
     - This split is what makes §4 Rule 2.3 / §11's "no `GetIt` in widgets" rule enforceable in practice: the rule applies in full to `View`s, feature widgets, use cases, and repositories — the `Page` wrapper is the single named exception, and it earns that exception precisely by doing nothing else.
     - A `View` should be directly testable/usable with a mocked BLoC without ever touching `GetIt` — if it can't be, the split wasn't done correctly.
 
     ```dart
-    // pages/login_page.dart — composition root, nothing else
+    // view/login_page.dart — composition root, nothing else
     @RoutePage()
     class LoginPage extends StatelessWidget {
       const LoginPage({super.key});
@@ -43,7 +43,7 @@ This is what "Flutter-native" means in this project: idiomatic widget compositio
       }
     }
 
-    // pages/login_view.dart — the actual screen, GetIt-free
+    // view/login_view.dart — the actual screen, GetIt-free
     class LoginView extends StatelessWidget {
       const LoginView({super.key});
 

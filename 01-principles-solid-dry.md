@@ -18,7 +18,7 @@ Every rule in this document exists to enforce these principles concretely, using
 | **D — Dependency Inversion** | UI and Domain depend on abstractions, never concrete implementations. This is what `injectable` + `get_it` exist to wire up (Rule 2): BLoCs depend on UseCase/Repository *interfaces*, never on `Dio`, `DioNetworkInvoker`, or `*_impl.dart` classes directly. |
 
 **DRY, concretely:**
-- No duplicated widget trees — extract to `ui/core/widgets/` (cross-feature) or `ui/features/<feature>/pages/widgets/` (feature-local).
+- No duplicated widget trees — extract to `ui/core/widgets/` (cross-feature) or `ui/features/<feature>/view/widgets/` (feature-local).
 - No duplicated mapping/business logic across repositories or use cases — extract to a shared mapper/helper in `core/` or `data/mappers/`.
 - No repeated magic numbers, colors, or durations — use design tokens/theme (`ui/core/theme/`).
 - No repeated user-facing strings — always through `slang` (Rule 7). No file should hand-roll a `switch` over `Failure` types more than once — centralize in a single mapper (`Failure` → UI message).

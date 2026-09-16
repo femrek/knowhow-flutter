@@ -77,4 +77,4 @@ lib/
 
 **Test mirror:** every layer above has a corresponding `test/` subtree mirroring its path (e.g. `test/domain/use_cases/get_user_profile_use_case_test.dart`). See §10.
 
-**Feature-first is mandatory:** a new feature's BLoC, states, pages, and feature-local widgets always live together under `ui/features/<feature_name>/`. Only promote a widget to `ui/core/widgets/` once a second feature genuinely needs it (DRY, not speculative reuse).
+**Feature-first is mandatory:** a new feature's BLoC, states, views, and feature-local widgets always live together under `ui/features/<feature_name>/`. Only promote a widget to `ui/core/widgets/` once a second feature genuinely needs it (DRY, not speculative reuse).
