@@ -17,7 +17,7 @@ description: "When adding, changing, or choosing a package or dependency"
 | `dio` | **Data Layer** | Low-level HTTP client |
 | `fresh_dio` | **Data Layer** | Automatic OAuth2 / JWT token refresh interceptor for Dio |
 | `flutter_appauth` | **Data Layer / Auth** | OAuth2 / OpenID Connect PKCE authentication |
-| `flutter_secure_storage` | **Data Layer** | Encrypted persistence for OAuth tokens (used by `fresh_dio`'s token storage and `AuthService`) |
+| `flutter_secure_storage` | **Data Layer** | Encrypted persistence for OAuth tokens (used by `SecureTokenStorage`, `SessionRefresher`, and `AuthRepositoryImpl`) |
 | `dart_network_layer_core` | **Core / Contracts** | Framework-agnostic network contracts: `INetworkInvoker`, `RequestCommand<T>`, `NetworkResult<T>` sealed result hierarchy |
 | `dart_network_layer_dio` | **Data Layer** | `DioNetworkInvoker` — Dio-based implementation of `INetworkInvoker` |
 | `openapi` | **Data Layer** | Locally generated package (`modules/openapi`) containing `RequestCommand` subclasses and `Schema` DTOs, produced by the `dart-network-openapi-codegen` generator |

@@ -33,8 +33,9 @@ lib/
 │   │   └── user.dart
 │   ├── repositories/                # Abstract Repository Interfaces (Contracts)
 │   │   ├── user_repository.dart
-│   │   └── token_storage.dart       # Abstract interface for auth/token state (used by guards & AuthService)
+│   │   └── auth_repository.dart     # Abstract interface for auth flows & session state
 │   └── use_cases/                   # Interactors / Business Use Cases
+│       ├── auth/                    # Dedicated auth use cases (check local/session status, login, logout)
 │       └── get_user_profile_use_case.dart
 │
 ├── data/                            # Data Layer (APIs, generated commands, mappers)
@@ -42,20 +43,21 @@ lib/
 │   │   └── user_entity.dart
 │   ├── mappers/                     # NetworkResult<T> / Schema DTO -> Domain Model or Failure
 │   │   └── user_mapper.dart
-│   ├── repositories/                # Repository Implementations (SSOT & Caching)
-│   │   └── user_repository_impl.dart
-│   └── services/                    # Service Wrappers (Secure Storage, Auth Services)
-│       ├── auth_service.dart        # Implements domain/repositories/token_storage.dart
-│       └── secure_token_storage.dart
+│   └── repositories/                # Repository Implementations (SSOT & Caching)
+│       ├── user_repository_impl.dart
+│       ├── auth_repository_impl.dart # Implements domain/repositories/auth_repository.dart
+│       ├── session_refresher.dart   # Dedicated Keycloak token refresh service
+│       └── secure_token_storage.dart # Implements fresh_dio's TokenStorage via FlutterSecureStorage
 │
 ├── routing/                         # Application Navigation
 │   ├── app_router.dart              # @AutoRouterConfig() main router
 │   ├── app_router.gr.dart           # AutoRoute generated code
-│   └── guards/                      # Route guards (e.g., AuthGuard)
+│   └── guards/                      # Route guards (e.g., AuthGuard injecting CheckLocalAuthStatusUseCase)
 │       └── auth_guard.dart
 │
 ├── ui/                              # Presentation Layer
 │   ├── core/                        # Shared UI components & Design System
+│   │   ├── bloc/                    # Global BLoCs / Cubits (e.g. login/login_cubit.dart)
 │   │   ├── widgets/                 # Reusable buttons, inputs, dialogs
 │   │   └── theme/                   # Color schemes, typography, ThemeData, spacing tokens
 │   └── features/                    # Feature-by-Folder Modular Structure

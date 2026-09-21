@@ -10,31 +10,39 @@ globs: "lib/routing/**"
 
 1. **Annotate Screens**: Annotate screen widgets with `@RoutePage()`.
 2. **Type-Safe Routing**: Navigate using generated route objects (`context.router.push(FeatureRoute())`).
-3. **Route Guards depend on Domain, not Data**: Guards (e.g. `AuthGuard`) live in `lib/routing/guards/` and inject the **abstract domain interface** (`TokenStorage`), never the concrete `AuthService` implementation. This keeps routing consistent with Golden Rule 1 — it must not reach into the Data layer directly.
+3. **Route Guards depend on Domain Use Cases, not Data**: Guards (e.g. `AuthGuard`) live in `lib/routing/guards/` and inject **domain use cases** (e.g. `CheckLocalAuthStatusUseCase`), never repositories or data layer services directly. This keeps routing consistent with Golden Rule 1 and UseCase encapsulation. See `18-auth-setup.md` for complete authentication architecture.
 
 ```dart
-// lib/domain/repositories/token_storage.dart
-abstract class TokenStorage {
-  Future<bool> get isAuthenticated;
+// lib/domain/use_cases/auth/check_local_auth_status_use_case.dart
+@injectable
+class CheckLocalAuthStatusUseCase with LoggerMixin<CheckLocalAuthStatusUseCase> {
+  new(this._authRepository);
+  final AuthRepository _authRepository;
+
+  Future<bool> call() => _authRepository.isLocallyAuthenticated;
 }
 
 // lib/routing/guards/auth_guard.dart
 @singleton
-class AuthGuard extends AutoRouteGuard {
-  final TokenStorage _tokenStorage;
-  AuthGuard(this._tokenStorage);
+class AuthGuard extends AutoRouteGuard with LoggerMixin<AuthGuard> {
+  new(this._checkLocalAuthStatusUseCase);
+
+  final CheckLocalAuthStatusUseCase _checkLocalAuthStatusUseCase;
 
   @override
-  void onNavigation(NavigationResolver resolver, StackRouter router) async {
-    if (await _tokenStorage.isAuthenticated) {
-      resolver.next(true);
+  Future<void> onNavigation(
+    NavigationResolver resolver,
+    StackRouter router,
+  ) async {
+    log.fine(() => 'Evaluating navigation to ${resolver.route.name}');
+    if (await _checkLocalAuthStatusUseCase()) {
+      log.info('User locally authenticated, proceeding to ${resolver.route.name}');
+      resolver.next();
     } else {
-      router.push(const LoginRoute());
+      log.info('User unauthenticated locally, redirecting to LoginRoute');
+      await router.push(const LoginRoute());
+      resolver.next(false);
     }
   }
 }
-
-// lib/data/services/auth_service.dart implements TokenStorage,
-// wrapping FlutterAppAuth + secure token storage. Registered in DI as:
-// @LazySingleton(as: TokenStorage)
 ```

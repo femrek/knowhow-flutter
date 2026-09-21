@@ -31,14 +31,18 @@ class GetUserProfileUseCase {
 
 | What | Where | Annotation |
 | :--- | :--- | :--- |
-| `Dio` | `configuration/di/injectable_modules.dart` | `@module` + `@lazySingleton` |
-| `DioNetworkInvoker` | `configuration/di/injectable_modules.dart` | `@module` + `@lazySingleton` |
-| `FlutterAppAuth`, `FlutterSecureStorage` | `configuration/di/injectable_modules.dart` | `@module` + `@lazySingleton` |
-| `AppEnv` | `configuration/envied/*_env.dart` | `@Singleton(as: AppEnv)` |
+| `Dio` | `di/modules/network_module.dart` | `@module` + `@lazySingleton` |
+| `Fresh<OAuth2Token>` | `di/modules/network_module.dart` | `@module` + `@lazySingleton` |
+| `DioNetworkInvoker` | `di/modules/network_module.dart` | `@module` + `@lazySingleton` |
+| `FlutterAppAuth`, `FlutterSecureStorage` | `di/modules/auth_module.dart` | `@module` + `@lazySingleton` |
+| `SecureTokenStorage` | `data/repositories/secure_token_storage.dart` | `@lazySingleton` |
+| `SessionRefresher` | `data/repositories/session_refresher.dart` | `@lazySingleton` |
+| `AppEnv` | `config/env/*_env.dart` | `@Singleton(as: AppEnv)` |
 | `LoggerNetworkInvoker` | `data/network/invoker/logger_network_invoker.dart` | `@singleton` |
-| `RemoteLogging` (`initRemoteLogging`) | `configuration/di/injectable_modules.dart` | `@module` + `@preResolve` + `@singleton` |
-| Repositories | `data/repositories/*_impl.dart` | `@LazySingleton(as: AbstractRepository)` |
-| Use Cases | `domain/use_cases/*.dart` | `@injectable` |
-| BLoCs/Cubits | `ui/features/<feature>/bloc/*.dart` | `@injectable` |
-| Route Guards | `routing/guards/*.dart` | `@singleton` |
+| `RemoteLogging` (`initRemoteLogging`) | `di/modules/logger_module.dart` | `@module` + `@preResolve` + `@singleton` |
+| Repositories (e.g. `AuthRepositoryImpl`) | `data/repositories/*_impl.dart` | `@LazySingleton(as: AbstractRepository)` |
+| Use Cases (e.g. `LoginUseCase`) | `domain/use_cases/**/*.dart` | `@injectable` |
+| Feature BLoCs/Cubits | `ui/features/<feature>/viewmodel/*.dart` | `@injectable` |
+| Global Auth State (`LoginCubit`) | `ui/core/bloc/login/login_cubit.dart` | `@lazySingleton` |
+| Route Guards (`AuthGuard`) | `routing/guards/*.dart` | `@singleton` |
 

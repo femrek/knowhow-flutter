@@ -13,8 +13,8 @@ Every rule in this document exists to enforce these principles concretely, using
 |---|---|
 | **S — Single Responsibility** | Each layer has exactly one job (§3–4): widgets render, BLoCs orchestrate UI state, use cases hold business rules, repositories fetch/cache data. A widget's `build()` never contains business logic; a BLoC never talks to Dio directly. |
 | **O — Open/Closed** | Extend via composition: new UI variants are built by wrapping/parameterizing existing widgets (builders, slots, callbacks) instead of editing them to add branches. New API behavior is added via new `RequestCommand`s from codegen, not by hacking existing ones. |
-| **L — Liskov Substitution** | Any class implementing a domain interface (`UserRepository`, `TokenStorage`) must be fully substitutable — no partial implementations, no throwing "unsupported" for a method the interface promises. |
-| **I — Interface Segregation** | Domain repository interfaces expose only what their consumers need (e.g. `TokenStorage.isAuthenticated`, not a full `AuthService` surface) — see Rule 4. |
+| **L — Liskov Substitution** | Any class implementing a domain interface (`UserRepository`, `AuthRepository`) must be fully substitutable — no partial implementations, no throwing "unsupported" for a method the interface promises. |
+| **I — Interface Segregation** | Domain repository interfaces and use cases expose only what their consumers need (e.g. `AuthRepository` exposing discrete local vs session authentication, consumed by specific Use Cases like `CheckLocalAuthStatusUseCase` for `AuthGuard`) — see `07-navigation-routing.md` and `18-auth-setup.md`. |
 | **D — Dependency Inversion** | UI and Domain depend on abstractions, never concrete implementations. This is what `injectable` + `get_it` exist to wire up (Rule 2): BLoCs depend on UseCase/Repository *interfaces*, never on `Dio`, `DioNetworkInvoker`, or `*_impl.dart` classes directly. |
 
 **DRY, concretely:**
