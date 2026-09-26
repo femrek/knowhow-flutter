@@ -67,6 +67,7 @@ abstract class AuthRepository {
   Future<bool> get isLocallyAuthenticated;
   Future<bool> get isSessionAuthenticated;
   Future<void> refreshSession();
+  Stream<bool> get authStateChanges;
 }
 ```
 
@@ -89,6 +90,7 @@ Every authentication interaction is mediated by a dedicated Use Case annotated w
 - `CheckAuthSessionStatusUseCase`: wraps `_authRepository.isSessionAuthenticated`. Used by `LoginCubit`.
 - `LoginUseCase`: wraps `_authRepository.login()`. Used by `LoginCubit`.
 - `LogoutUseCase`: wraps `_authRepository.logout()`. Used by `LoginCubit`.
+- `WatchAuthStateUseCase`: wraps `_authRepository.authStateChanges`. Used by `LoginCubit` to reactively transition to unauthenticated state if the session is revoked.
 
 ---
 
@@ -110,12 +112,22 @@ Dedicated service responsible for executing OAuth2 token refresh requests:
 - Calls `_appAuth.token(TokenRequest(_env.keycloakClientId, _env.keycloakRedirectUrl, discoveryUrl: _env.keycloakDiscoveryUrl, refreshToken: refreshToken))`.
 - Persists the newly obtained `access_token`, `refresh_token`, and `id_token`.
 - Returns a fresh `OAuth2Token(accessToken: ..., refreshToken: ..., tokenType: 'Bearer')`.
-- Throws `AuthFailure` on failure.
+- **Error Discrimination (Revocation vs. Transient)**:
+  - If the refresh endpoint returns a permanent authentication rejection (such as HTTP 400 `invalid_grant`, or `PlatformException` indicating the refresh token has expired or been revoked), throw `AuthRevokedFailure` (or a dedicated permanent revocation exception).
+  - For transient network connectivity drops or socket timeouts, throw a standard `AuthFailure` / `NetworkFailure`.
 
 #### 4.3 Auth Repository Implementation (`lib/data/repositories/auth_repository_impl.dart`)
 
 Coordinates authentication flows across Keycloak, secure storage, and `Fresh<OAuth2Token>`:
 - Annotated with `@LazySingleton(as: AuthRepository)`.
+- **Reactive Auth State (`authStateChanges`)**:
+  - Exposes `Stream<bool>` by mapping `_fresh.authenticationStatus`:
+    ```dart
+    @override
+    Stream<bool> get authStateChanges => _fresh.authenticationStatus.map(
+      (status) => status == AuthenticationStatus.authenticated,
+    );
+    ```
 - **Login Flow**:
   - Initiates PKCE login via `_appAuth.authorizeAndExchangeCode(AuthorizationTokenRequest(...))` with scopes `['openid', 'profile', 'email', 'offline_access']` and prompt `['login']`.
   - Persists `access_token`, `refresh_token`, and `id_token` in secure storage.
@@ -148,10 +160,15 @@ abstract class NetworkModule with LoggerMixin<NetworkModule> {
         log.info('Network request returned 401. Attempting token refresh...');
         try {
           return await sessionRefresher.refresh();
+        } on AuthRevokedFailure catch (e, s) {
+          log.severe('Permanent auth rejection during refresh; revoking token', e, s);
+          // Only throw RevokeTokenException when the token is permanently revoked/invalidated by the server.
+          // This tells fresh_dio to clear tokens and emit AuthenticationStatus.unauthenticated.
+          throw RevokeTokenException();
         } on Object catch (e, s) {
-          log.severe('SessionRefresher failed during network interceptor', e, s);
-          // CRITICAL: Do NOT throw RevokeTokenException() blindly here.
-          // Offline/network drop errors during refresh must not wipe the user's session.
+          log.warning('Transient error during token refresh (offline/network drop)', e, s);
+          // Do NOT throw RevokeTokenException() for transient/network errors,
+          // otherwise an offline glitch will prematurely wipe the user's session!
           rethrow;
         }
       },
@@ -217,8 +234,9 @@ Global auth state is managed by `LoginCubit` (annotated with `@lazySingleton`):
   - `loading()`
   - `loaded()`
   - `failure(Failure failure)`
-- Methods:
+- Methods & Subscriptions:
   - `checkAuthStatus()`: checks `CheckAuthSessionStatusUseCase`. Emits `loaded` if valid, `initial` if unauthenticated, or `failure` on error.
+  - Subscribes to `WatchAuthStateUseCase` (wrapping `_authRepository.authStateChanges`): whenever `authStateChanges` emits `false` (e.g., token revoked on server), automatically cancels active session and emits `LoginState.initial()`.
   - `loginWithKeycloak()`: calls `LoginUseCase`. Emits `loaded` on success, `failure` on error.
   - `logout()`: calls `LogoutUseCase`. Emits `initial` on success.
 
@@ -261,5 +279,6 @@ BlocProvider(
 | `CheckAuthSessionStatusUseCase` | `lib/domain/use_cases/auth/check_auth_session_status_use_case.dart` | `@injectable` |
 | `LoginUseCase` | `lib/domain/use_cases/auth/login_use_case.dart` | `@injectable` |
 | `LogoutUseCase` | `lib/domain/use_cases/auth/logout_use_case.dart` | `@injectable` |
+| `WatchAuthStateUseCase` | `lib/domain/use_cases/auth/watch_auth_state_use_case.dart` | `@injectable` |
 | `AuthGuard` | `lib/routing/guards/auth_guard.dart` | `@singleton` |
 | `LoginCubit` | `lib/ui/core/bloc/login/login_cubit.dart` | `@lazySingleton` |

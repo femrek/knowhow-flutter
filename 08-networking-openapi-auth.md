@@ -36,8 +36,11 @@ abstract class NetworkModule with LoggerMixin<NetworkModule> {
         log.info('Network request returned 401. Attempting token refresh...');
         try {
           return await sessionRefresher.refresh();
+        } on AuthRevokedFailure catch (e, s) {
+          log.severe('Permanent auth rejection during refresh; revoking token', e, s);
+          throw RevokeTokenException();
         } on Object catch (e, s) {
-          log.severe('SessionRefresher failed during network interceptor', e, s);
+          log.warning('Transient error during token refresh (offline/network drop)', e, s);
           rethrow;
         }
       },
