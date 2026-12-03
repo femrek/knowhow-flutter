@@ -13,7 +13,6 @@ globs: "lib/config/**, lib/configuration/**, **/*.i18n.json, lib/**/strings/**"
 3. **Logging Env Vars**: `AppEnv` must define getters for remote logging configuration:
    - `loggerServerUrl`: maps to `LOGGER_SERVER_URL`
    - `loggerChannel`: maps to `LOGGER_CHANNEL`
-   - `enableRemoteLogging`: maps to `ENABLE_REMOTE_LOGGING` (boolean flag to toggle remote forwarding)
 4. **Injectable Module**: Bind the appropriate `AppEnv` implementation as `@Singleton(as: AppEnv)` based on active environment.
 
 

@@ -18,7 +18,8 @@ Logging configuration is exposed through the abstract `AppEnv` interface in `lib
 | :--- | :--- | :--- | :--- |
 | `LOGGER_SERVER_URL` | `appEnv.loggerServerUrl` | `String` | Base gateway URL for remote log ingestion (e.g. `https://logs.tenant.example.com`). |
 | `LOGGER_CHANNEL` | `appEnv.loggerChannel` | `String` | Channel identifier for grouping logs by tenant or application stream. |
-| `ENABLE_REMOTE_LOGGING` | `appEnv.enableRemoteLogging` | `bool` | Flag to enable/disable remote forwarding. If `false`, logs remain local/console only. |
+
+Remote forwarding is controlled by the persisted user setting `AppSettings.allowRemoteLogging` (defaults to `false`).
 
 ---
 
@@ -32,33 +33,40 @@ Located in `lib/data/network/invoker/logger_network_invoker.dart`:
 
 ---
 
-### 3. Injectable Module (`InjectableModules`)
+### 3. Logging Repository & Injectable Registration (`LoggingRepositoryImpl`)
 
-Located in `lib/configuration/di/injectable_modules.dart`:
+Located in `lib/domain/repositories/logging_repository.dart` and `lib/data/repositories/logging_repository_impl.dart`:
 
 ```dart
-@preResolve
-@singleton
-Future<RemoteLogging> initRemoteLogging(
-  LoggerNetworkInvoker invoker,
-  AppEnv appEnv,
-) async {
-  final logger = await FlutterRemoteLogging.initRemote(
-    remoteLoggingConfig: RemoteLoggingConfig(
-      gatewayUrl: appEnv.loggerServerUrl,
-      channelId: appEnv.loggerChannel,
-      enableRemoteLogging: appEnv.enableRemoteLogging,
-    ),
-  );
-
-  unawaited(logger.start(invoker));
-
-  return logger;
+@Singleton(as: LoggingRepository)
+class LoggingRepositoryImpl implements LoggingRepository {
+  @preResolve
+  @factoryMethod
+  static Future<LoggingRepositoryImpl> create(
+    LoggerNetworkInvoker invoker,
+    AppEnv appEnv,
+    SettingsRepository settingsRepository,
+  ) async {
+    final repository = LoggingRepositoryImpl(invoker: invoker, appEnv: appEnv);
+    final settingsResult = await settingsRepository.getSettings();
+    final allowRemoteLogging = settingsResult.fold(
+      (_) => const AppSettings().allowRemoteLogging,
+      (settings) => settings.allowRemoteLogging,
+    );
+    await repository.setRemoteLoggingEnabled(
+      allowRemoteLogging: allowRemoteLogging,
+    );
+    return repository;
+  }
 }
 ```
 
+- When `allowRemoteLogging` is `true`, initializes `FlutterRemoteLogging.initRemote(...)` and starts forwarding via `unawaited(logger.start(invoker))`.
+- When `allowRemoteLogging` is `false`, initializes `FlutterRemoteLogging.initLocalOnly(...)` (console-only, no SQLite log DB, no network calls).
+- Toggling the setting in `SettingsView` triggers `UpdateSettingsUseCase`, which calls `LoggingRepository.setRemoteLoggingEnabled(...)` to stop the previous pipeline (`stop(flush: false)` for remote) and switch immediately.
+
 > **Critical DI Ordering (`@preResolve`):**
-> Because `initRemoteLogging` is marked `@preResolve`, Injectable generates an asynchronous initialization function (`initGetIt()`) that awaits `initRemoteLogging()`. This guarantees that `RemoteLogging` is fully running before any dependent services, cubits, or UI elements are constructed.
+> Because `LoggingRepositoryImpl.create` is marked `@preResolve` + `@factoryMethod`, Injectable generates an asynchronous initialization step (`await gh.singletonAsync<LoggingRepository>(..., preResolve: true)`) that runs after `SharedPreferences`, `SettingsRepository`, `AppEnv`, and `LoggerNetworkInvoker` are ready, guaranteeing logging is active before any dependent services, cubits, or UI elements are constructed.
 
 ---
 
