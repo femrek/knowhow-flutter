@@ -66,9 +66,9 @@ abstract class NetworkModule with LoggerMixin<NetworkModule> {
 ```dart
 // lib/data/repositories/user_repository_impl.dart
 import 'package:fpdart/fpdart.dart';
-import 'package:flutter_agenda_analyzer/core/error/failure.dart';
-import 'package:flutter_agenda_analyzer/domain/models/user.dart';
-import 'package:flutter_agenda_analyzer/domain/repositories/user_repository.dart';
+import 'package:my_app/core/error/failure.dart';
+import 'package:my_app/domain/models/user.dart';
+import 'package:my_app/domain/repositories/user_repository.dart';
 
 @LazySingleton(as: UserRepository)
 class UserRepositoryImpl implements UserRepository {

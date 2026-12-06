@@ -51,8 +51,8 @@ Authentication parameters are defined in `lib/config/env/app_env.dart` and popul
 | Environment Property | Type | Description |
 | :--- | :--- | :--- |
 | `keycloakDiscoveryUrl` | `String` | OpenID Connect discovery endpoint (e.g. `https://<host>/realms/<realm>/.well-known/openid-configuration`). |
-| `keycloakClientId` | `String` | Client ID registered in Keycloak (e.g. `agenda-analyzer-client`). |
-| `keycloakRedirectUrl` | `String` | Custom scheme redirect URI for PKCE callback (e.g. `com.agenda.analyzer://login-callback`). |
+| `keycloakClientId` | `String` | Client ID registered in Keycloak (e.g. `my-app-client`). |
+| `keycloakRedirectUrl` | `String` | Custom scheme redirect URI for PKCE callback (e.g. `com.example.myapp://login-callback`). |
 
 ---
 
